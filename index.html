@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Text to Speech</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1209;
+    --paper: #f5f0e8;
+    --amber: #c8873a;
+    --amber-light: #e8b06a;
+    --rule: #d4c4a0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Courier Prime', monospace;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    background-image: 
+      repeating-linear-gradient(
+        transparent,
+        transparent 31px,
+        var(--rule) 31px,
+        var(--rule) 32px
+      );
+  }
+
+  .card {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    max-width: 640px;
+    width: 100%;
+    padding: 3rem 3rem 2.5rem;
+    box-shadow: 8px 8px 0 var(--ink);
+    position: relative;
+    background-image: 
+      repeating-linear-gradient(
+        transparent,
+        transparent 31px,
+        var(--rule) 31px,
+        var(--rule) 32px
+      );
+    background-attachment: local;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 2.5rem;
+    bottom: 0;
+    width: 2px;
+    background: #e8a0a0;
+    opacity: 0.5;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.25rem;
+    color: var(--ink);
+  }
+
+  .subtitle {
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 1rem;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 180px;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid var(--ink);
+    font-family: 'Courier Prime', monospace;
+    font-size: 1rem;
+    line-height: 2rem;
+    color: var(--ink);
+    resize: vertical;
+    outline: none;
+    padding: 0.25rem 0.5rem;
+    padding-left: 3rem;
+    margin-bottom: 1.5rem;
+  }
+
+  textarea::placeholder { color: #b0a080; }
+
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .control-group label {
+    display: block;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 0.4rem;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--amber);
+    height: 2px;
+    cursor: pointer;
+  }
+
+  .range-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .range-val {
+    font-size: 0.8rem;
+    min-width: 2.5rem;
+    text-align: right;
+    color: var(--ink);
+  }
+
+  select {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--rule);
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.85rem;
+    color: var(--ink);
+    padding: 0.25rem 0;
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+  }
+
+  .buttons {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  button {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 700;
+    padding: 0.65rem 1.5rem;
+    cursor: pointer;
+    border: 2px solid var(--ink);
+    transition: all 0.12s ease;
+  }
+
+  .btn-primary {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--amber);
+    border-color: var(--amber);
+    color: white;
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--ink);
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--ink);
+    color: var(--paper);
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0 var(--amber);
+  }
+
+  button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .status {
+    margin-top: 1.25rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--amber);
+    min-height: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--amber);
+    display: none;
+  }
+
+  .dot.active {
+    display: block;
+    animation: pulse 1s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+
+  .no-support {
+    color: #c0392b;
+    font-size: 0.85rem;
+    padding: 1rem;
+    border: 1px solid #c0392b;
+    margin-top: 1rem;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Text to Speech</h1>
+  <p class="subtitle">Browser Speech Synthesis</p>
+
+  <div id="no-support" class="no-support" style="display:none">
+    Your browser does not support the Web Speech API. Please try Chrome, Edge, or Safari.
+  </div>
+
+  <textarea id="textInput" placeholder="Type or paste your text here..."></textarea>
+
+  <div class="controls">
+    <div class="control-group">
+      <label>Rate</label>
+      <div class="range-row">
+        <input type="range" id="rate" min="0.5" max="2" step="0.1" value="1">
+        <span class="range-val" id="rateVal">1.0×</span>
+      </div>
+    </div>
+    <div class="control-group">
+      <label>Pitch</label>
+      <div class="range-row">
+        <input type="range" id="pitch" min="0.5" max="2" step="0.1" value="1">
+        <span class="range-val" id="pitchVal">1.0</span>
+      </div>
+    </div>
+    <div class="control-group">
+      <label>Volume</label>
+      <div class="range-row">
+        <input type="range" id="volume" min="0" max="1" step="0.05" value="1">
+        <span class="range-val" id="volumeVal">100%</span>
+      </div>
+    </div>
+    <div class="control-group">
+      <label>Voice</label>
+      <select id="voiceSelect"><option>Loading voices…</option></select>
+    </div>
+  </div>
+
+  <div class="buttons">
+    <button class="btn-primary" id="speakBtn">▶ Speak</button>
+    <button class="btn-secondary" id="pauseBtn" disabled>⏸ Pause</button>
+    <button class="btn-secondary" id="resumeBtn" disabled>▶ Resume</button>
+    <button class="btn-secondary" id="stopBtn" disabled>■ Stop</button>
+  </div>
+
+  <div class="status">
+    <span class="dot" id="dot"></span>
+    <span id="statusText">Ready</span>
+  </div>
+</div>
+
+<script>
+  const synth = window.speechSynthesis;
+  if (!synth) {
+    document.getElementById('no-support').style.display = 'block';
+  }
+
+  const textInput = document.getElementById('textInput');
+  const voiceSelect = document.getElementById('voiceSelect');
+  const rate = document.getElementById('rate');
+  const pitch = document.getElementById('pitch');
+  const volume = document.getElementById('volume');
+  const speakBtn = document.getElementById('speakBtn');
+  const pauseBtn = document.getElementById('pauseBtn');
+  const resumeBtn = document.getElementById('resumeBtn');
+  const stopBtn = document.getElementById('stopBtn');
+  const statusText = document.getElementById('statusText');
+  const dot = document.getElementById('dot');
+
+  let voices = [];
+
+  function loadVoices() {
+    voices = synth.getVoices();
+    voiceSelect.innerHTML = '';
+    if (!voices.length) {
+      voiceSelect.innerHTML = '<option>No voices found</option>';
+      return;
+    }
+    voices.forEach((v, i) => {
+      const opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = `${v.name} (${v.lang})`;
+      if (v.default) opt.selected = true;
+      voiceSelect.appendChild(opt);
+    });
+  }
+
+  loadVoices();
+  if (speechSynthesis.onvoiceschanged !== undefined) {
+    speechSynthesis.onvoiceschanged = loadVoices;
+  }
+
+  // Range displays
+  rate.addEventListener('input', () => document.getElementById('rateVal').textContent = parseFloat(rate.value).toFixed(1) + '×');
+  pitch.addEventListener('input', () => document.getElementById('pitchVal').textContent = parseFloat(pitch.value).toFixed(1));
+  volume.addEventListener('input', () => document.getElementById('volumeVal').textContent = Math.round(volume.value * 100) + '%');
+
+  function setStatus(text, speaking) {
+    statusText.textContent = text;
+    dot.classList.toggle('active', speaking);
+  }
+
+  function setButtons(speaking, paused) {
+    speakBtn.disabled = speaking && !paused;
+    pauseBtn.disabled = !speaking || paused;
+    resumeBtn.disabled = !paused;
+    stopBtn.disabled = !speaking;
+  }
+
+  speakBtn.addEventListener('click', () => {
+    const text = textInput.value.trim();
+    if (!text) { setStatus('Please enter some text first.', false); return; }
+
+    synth.cancel();
+    const utt = new SpeechSynthesisUtterance(text);
+    utt.voice = voices[voiceSelect.value] || null;
+    utt.rate = parseFloat(rate.value);
+    utt.pitch = parseFloat(pitch.value);
+    utt.volume = parseFloat(volume.value);
+
+    utt.onstart = () => { setStatus('Speaking…', true); setButtons(true, false); };
+    utt.onpause = () => { setStatus('Paused', false); setButtons(true, true); };
+    utt.onresume = () => { setStatus('Speaking…', true); setButtons(true, false); };
+    utt.onend = () => { setStatus('Done', false); setButtons(false, false); };
+    utt.onerror = (e) => { setStatus('Error: ' + e.error, false); setButtons(false, false); };
+
+    synth.speak(utt);
+  });
+
+  pauseBtn.addEventListener('click', () => synth.pause());
+  resumeBtn.addEventListener('click', () => synth.resume());
+  stopBtn.addEventListener('click', () => { synth.cancel(); setStatus('Stopped', false); setButtons(false, false); });
+</script>
+</body>
+</html>
